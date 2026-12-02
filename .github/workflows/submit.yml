@@ -118,7 +118,7 @@ jobs:
       - name: Restore submit state
         env:
           GH_TOKEN: ${{ github.token }}
-      run: mkdir -p spreadsheet-submit-pack; gh run download ${{ inputs.submit_run_id }} --name spreadsheet-submit-state --dir spreadsheet-submit-pack
+        run: mkdir -p spreadsheet-submit-pack; gh run download ${{ inputs.submit_run_id }} --name spreadsheet-submit-state --dir spreadsheet-submit-pack
 
       - name: Run finish.sh (completes login and submits)
         run: |
