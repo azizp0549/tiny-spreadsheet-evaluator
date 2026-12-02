@@ -127,7 +127,7 @@ jobs:
         run: mkdir -p spreadsheet-submit-pack; gh run download ${{ inputs.submit_run_id }} --name spreadsheet-submit-state --dir spreadsheet-submit-pack
       - name: Make wallet.json private
         run: chmod 600 spreadsheet-submit-pack/wallet.json
-          - name: Run finish.sh (completes login and submits)
+      - name: Run finish.sh (completes login and submits)
         run: |
           cd spreadsheet-submit-pack
           sed -i 's/--wait 110/--wait 840/' finish.sh && grep -n "wait 840" finish.sh && bash finish.sh
