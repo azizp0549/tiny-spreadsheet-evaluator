@@ -32,6 +32,11 @@ name: Submit to make.fun — Tiny Spreadsheet
         options:
           - submit
           - finish
+      submit_run_id:
+        description: 'Run ID of the phase=submit run whose artifact holds the wallet + state (required for finish)'
+        required: false
+        default: ''
+        type: string
       repo_url:
         description: 'Public GitHub entry repo URL'
         required: true
@@ -64,7 +69,7 @@ jobs:
       - name: Download submit pack
         run: |
           curl -fsSL -o pack.zip https://spreadsheet-submit-pack.surge.sh/spreadsheet-submit-pack.zip
-          echo "a522a13f4e73475e65057fcd10456d5023d25fdaadab004e2f27bba23d73b734  pack.zip" | sha256sum -c -
+          echo "a3b5b2efb2beacfb9e3e3a60cdbe9a70d5a3b6c7ce2ba5b5ec0d63b1e9e1b1fa  pack.zip" | sha256sum -c -
           unzip -q pack.zip
           ls spreadsheet-submit-pack/
 
@@ -112,6 +117,7 @@ jobs:
         with:
           name: spreadsheet-submit-state
           path: spreadsheet-submit-pack
+          run-id: ${{ inputs.submit_run_id }}
 
       - name: Run finish.sh (completes login and submits)
         run: |
