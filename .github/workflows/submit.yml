@@ -73,6 +73,10 @@ jobs:
           echo "a522a13f4e73475e65057fcd10456d5023d25fdaadab004e2f27bba23d73b734  pack.zip" | sha256sum -c -
           unzip -q pack.zip
           ls spreadsheet-submit-pack/
+  - name: Patch submit.sh login wait to 840s
+    run: |
+      sed -i 's/--wait 110/--wait 840/' spreadsheet-submit-pack/submit.sh
+      grep -n "wait 840" spreadsheet-submit-pack/submit.sh
 
       - name: Configure git to push via gh (GITHUB_TOKEN)
         env:
@@ -128,6 +132,10 @@ jobs:
         run: mkdir -p spreadsheet-submit-pack; gh run download ${{ inputs.submit_run_id }} --name spreadsheet-submit-state --dir spreadsheet-submit-pack
       - name: Make wallet.json private
         run: chmod 600 spreadsheet-submit-pack/wallet.json
+    - name: Patch finish.sh login wait to 840s
+      run: |
+        sed -i 's/--wait 110/--wait 840/' spreadsheet-submit-pack/finish.sh
+        grep -n "wait 840" spreadsheet-submit-pack/finish.sh
 
       - name: Run finish.sh (completes login and submits)
         run: |
