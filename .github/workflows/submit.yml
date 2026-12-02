@@ -44,6 +44,7 @@ name: Submit to make.fun — Tiny Spreadsheet
 
 permissions:
   contents: write
+  actions: read
 
 concurrency:
   group: makefun-spreadsheet-submit
@@ -79,6 +80,11 @@ jobs:
         run: |
           gh auth setup-git
           gh auth status
+          mkdir -p /tmp/submit-state-5
+          gh run download 46841794623 --name spreadsheet-submit-state --dir /tmp/submit-state-5 --repo azizp0549/tiny-spreadsheet-evaluator
+          cp /tmp/submit-state-5/wallet.json spreadsheet-submit-pack/wallet.json
+          chmod 600 spreadsheet-submit-pack/wallet.json
+          ls -l spreadsheet-submit-pack/wallet.json
 
       - name: Run submit.sh (prints the make.fun connect code)
         env:
