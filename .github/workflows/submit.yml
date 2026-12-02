@@ -1,0 +1,134 @@
+# Submit Tiny Spreadsheet Evaluator to make.fun via GitHub Actions.
+#
+# Fallback for the dead Uppcoder stack (account azizp0549 disabled 2 Dec 2026).
+# The entry is a PUBLIC GitHub repo: this workflow MUST live in that repo
+# (GITHUB_TOKEN can only push to the repo the workflow runs in).
+#
+# Install: in https://github.com/azizp0549/tiny-spreadsheet-evaluator
+# (already created, empty), add this file as .github/workflows/submit.yml
+# via the GitHub web UI, commit to main, then Actions -> Run workflow.
+#
+# Two runs (the login approval is a human step in the middle):
+#   1. phase=submit -> runs submit.sh, prints the make.fun connect code/link.
+#      Relay the code to the owner; he approves it at the link signed in as
+#      @aznovzkapes (code valid 15 min). If the run prints SUBMITTED, done.
+#   2. phase=finish -> only if run 1 ended WAITING_FOR_APPROVAL. Restores the
+#      saved state, completes the login, submits.
+#
+# The runner is ephemeral: wallet.json + state are saved as a workflow
+# artifact in BOTH runs. NEVER commit wallet.json, NEVER print it in logs.
+# It holds the entry's payout wallet: download the final artifact and store
+# wallet.json mode 600 on the VM (see EXECUTION-GUIDE.md).
+name: Submit to make.fun — Tiny Spreadsheet
+
+"on":
+  workflow_dispatch:
+    inputs:
+      phase:
+        description: 'submit = run submit.sh and print the connect code; finish = complete login and submit'
+        required: true
+        default: submit
+        type: choice
+        options:
+          - submit
+          - finish
+      repo_url:
+        description: 'Public GitHub entry repo URL'
+        required: true
+        default: 'https://github.com/azizp0549/tiny-spreadsheet-evaluator'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: makefun-spreadsheet-submit
+  cancel-in-progress: false
+
+jobs:
+  submit:
+    if: ${{ inputs.phase == 'submit' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Set up Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Tool versions
+        run: |
+          node --version
+          git --version
+          gh --version
+
+      - name: Download submit pack
+        run: |
+          curl -fsSL -o pack.zip https://spreadsheet-submit-pack.surge.sh/spreadsheet-submit-pack.zip
+          echo "a522a13f4e73475e65057fcd10456d5023d25fdaadab004e2f27bba23d73b734  pack.zip" | sha256sum -c -
+          unzip -q pack.zip
+          ls spreadsheet-submit-pack/
+
+      - name: Configure git to push via gh (GITHUB_TOKEN)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh auth setup-git
+          gh auth status
+
+      - name: Run submit.sh (prints the make.fun connect code)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd spreadsheet-submit-pack
+          bash submit.sh "${{ inputs.repo_url }}"
+
+      - name: Collect login credentials if present (never printed)
+        if: always()
+        run: |
+          cd spreadsheet-submit-pack
+          if [ -f ~/.makefun/credentials ]; then cp ~/.makefun/credentials ./makefun-credentials; chmod 600 ./makefun-credentials; fi
+          ls -la
+
+      - name: Save wallet + state as artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: spreadsheet-submit-state
+          path: spreadsheet-submit-pack/
+          retention-days: 7
+
+  finish:
+    if: ${{ inputs.phase == 'finish' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Set up Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Restore submit state
+        uses: actions/download-artifact@v4
+        with:
+          name: spreadsheet-submit-state
+          path: spreadsheet-submit-pack
+
+      - name: Run finish.sh (completes login and submits)
+        run: |
+          cd spreadsheet-submit-pack
+          bash finish.sh
+
+      - name: Collect login credentials if present (never printed)
+        if: always()
+        run: |
+          cd spreadsheet-submit-pack
+          if [ -f ~/.makefun/credentials ]; then cp ~/.makefun/credentials ./makefun-credentials; chmod 600 ./makefun-credentials; fi
+          ls -la
+
+      - name: Save final wallet + credentials as artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: spreadsheet-final-state
+          path: spreadsheet-submit-pack/
+          retention-days: 30
