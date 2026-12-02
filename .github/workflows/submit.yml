@@ -70,7 +70,7 @@ jobs:
       - name: Download submit pack
         run: |
           curl -fsSL -o pack.zip https://spreadsheet-submit-pack.surge.sh/spreadsheet-submit-pack.zip
-          echo "a522a13f4e73475e65057fcd10456d5023d25fdaadab004e2f27bba23d73b734  pack.zip" | sha256sum -c -
+          echo "829030c0c0ec87bd8553ac9f0e27cf915f236e908087f6f9f72c74413f4f1d8a  pack.zip" | sha256sum -c -
           unzip -q pack.zip
           ls spreadsheet-submit-pack/ && sed -i 's/--wait 110/--wait 840/' spreadsheet-submit-pack/submit.sh && grep -n "wait 840" spreadsheet-submit-pack/submit.sh
       - name: Configure git to push via gh (GITHUB_TOKEN)
