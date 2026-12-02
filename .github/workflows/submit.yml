@@ -106,6 +106,9 @@ jobs:
     if: ${{ inputs.phase == 'finish' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    permissions:
+      actions: read
+      contents: read
     steps:
       - name: Set up Node 22
         uses: actions/setup-node@v4
@@ -113,11 +116,9 @@ jobs:
           node-version: 22
 
       - name: Restore submit state
-        uses: actions/download-artifact@v4
-        with:
-          name: spreadsheet-submit-state
-          path: spreadsheet-submit-pack
-          run-id: ${{ inputs.submit_run_id }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+      run: mkdir -p spreadsheet-submit-pack; gh run download ${{ inputs.submit_run_id }} --name spreadsheet-submit-state --dir spreadsheet-submit-pack
 
       - name: Run finish.sh (completes login and submits)
         run: |
