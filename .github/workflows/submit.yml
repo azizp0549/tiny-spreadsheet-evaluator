@@ -120,8 +120,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: azizp0549/tiny-spreadsheet-evaluator
         run: mkdir -p spreadsheet-submit-pack; gh run download ${{ inputs.submit_run_id }} --name spreadsheet-submit-state --dir spreadsheet-submit-pack
-    - name: Make wallet.json private
-      run: chmod 600 spreadsheet-submit-pack/wallet.json
+      - name: Make wallet.json private
+        run: chmod 600 spreadsheet-submit-pack/wallet.json
 
       - name: Run finish.sh (completes login and submits)
         run: |
